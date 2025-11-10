@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สื่อการสอนเรขาคณิต</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 500px;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+            border: 3px dashed #667eea;
+        }
+
+        .shape {
+            position: absolute;
+            cursor: move;
+            transition: transform 0.1s;
+            user-select: none;
+        }
+
+        .shape:hover {
+            transform: scale(1.05);
+            z-index: 1000;
+        }
+
+        .shape.dragging {
+            opacity: 0.8;
+            z-index: 1001;
+        }
+
+        .shape-info {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .option {
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #2196F3;
+        }
+
+        .option.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+        }
+
+        .option.wrong {
+            background: #ffcdd2;
+            border-color: #f44336;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .instruction {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 สื่อการสอนเรขาคณิต</h1>
+            <p>เรียนรู้รูปทรง 2 มิติและ 3 มิติ พร้อมแบบฝึกหัด</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('2d')">📐 รูปร่าง 2 มิติ</button>
+            <button class="tab" onclick="switchTab('3d')">📦 รูปร่าง 3 มิติ</button>
+            <button class="tab" onclick="switchTab('quiz')">✅ แบบฝึกหัด</button>
+        </div>
+
+        <div class="content">
+            <div id="2d-content" class="tab-content active">
+                <h2>รูปร่าง 2 มิติ (Two-Dimensional Shapes)</h2>
+                <div class="instruction">
+                    💡 คำแนะนำ: ลากรูปทรงต่างๆ ด้วยเมาส์เพื่อเคลื่อนที่ รูปทรงจะแสดงชื่อและสูตรคำนวณ
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="add2DShapes()">➕ เพิ่มรูปทรงทั้งหมด</button>
+                    <button class="btn btn-danger" onclick="clearCanvas('canvas2d')">🗑️ ล้างทั้งหมด</button>
+                </div>
+                <div id="canvas2d" class="canvas-container"></div>
+            </div>
+
+            <div id="3d-content" class="tab-content">
+                <h2>รูปร่าง 3 มิติ (Three-Dimensional Shapes)</h2>
+                <div class="instruction">
+                    💡 คำแนะนำ: ลากรูปทรงต่างๆ ด้วยเมาส์เพื่อเคลื่อนที่ รูปทรงจะแสดงชื่อและสูตรคำนวณปริมาตร
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="add3DShapes()">➕ เพิ่มรูปทรงทั้งหมด</button>
+                    <button class="btn btn-danger" onclick="clearCanvas('canvas3d')">🗑️ ล้างทั้งหมด</button>
+                </div>
+                <div id="canvas3d" class="canvas-container"></div>
+            </div>
+
+            <div id="quiz-content" class="tab-content">
+                <h2>แบบฝึกหัด</h2>
+                <div class="quiz-container" id="quizContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var draggedElement = null;
+        var offsetX = 0;
+        var offsetY = 0;
+
+        var shapes2D = [
+            { name: 'สี่เหลี่ยมจัตุรัส', formula: 'พื้นที่ = ด้าน × ด้าน', color: '#3498db', type: 'square' },
+            { name: 'สี่เหลี่ยมผืนผ้า', formula: 'พื้นที่ = กว้าง × ยาว', color: '#2ecc71', type: 'rectangle' },
+            { name: 'สามเหลี่ยม', formula: 'พื้นที่ = ½ × ฐาน × สูง', color: '#f39c12', type: 'triangle' },
+            { name: 'วงกลม', formula: 'พื้นที่ = π × r²', color: '#9b59b6', type: 'circle' },
+            { name: 'ห้าเหลี่ยม', formula: 'มี 5 ด้านเท่ากัน', color: '#e74c3c', type: 'pentagon' },
+            { name: 'หกเหลี่ยม', formula: 'มี 6 ด้านเท่ากัน', color: '#1abc9c', type: 'hexagon' }
+        ];
+
+        var shapes3D = [
+            { name: 'ลูกบาศก์', formula: 'ปริมาตร = ด้าน³', color: '#3498db', symbol: '▢' },
+            { name: 'ทรงกลม', formula: 'ปริมาตร = (4/3) × π × r³', color: '#2ecc71', symbol: '●' },
+            { name: 'ทรงกระบอก', formula: 'ปริมาตร = π × r² × h', color: '#f39c12', symbol: '◉' },
+            { name: 'ทรงกรวย', formula: 'ปริมาตร = (1/3) × π × r² × h', color: '#9b59b6', symbol: '△' },
+            { name: 'ปิรามิด', formula: 'ปริมาตร = (1/3) × ฐาน × สูง', color: '#e74c3c', symbol: '▲' }
+        ];
+
+        var quizQuestions = [
+            {
+                question: 'รูปสี่เหลี่ยมจัตุรัสมีกี่ด้าน?',
+                options: ['3', '4', '5', '6'],
+                correct: '4'
+            },
+            {
+                question: 'รูปทรงใดมี 6 หน้า?',
+                options: ['ทรงกลม', 'ลูกบาศก์', 'ทรงกรวย', 'ทรงกระบอก'],
+                correct: 'ลูกบาศก์'
+            },
+            {
+                question: 'สูตรหาพื้นที่วงกลมคืออะไร?',
+                options: ['π × r', 'π × r²', '2 × π × r', 'π × d'],
+                correct: 'π × r²'
+            },
+            {
+                question: 'รูปสามเหลี่ยมมีกี่มุม?',
+                options: ['2', '3', '4', '5'],
+                correct: '3'
+            }
+        ];
+
+        var userAnswers = {};
+        var showResults = false;
+
+        function switchTab(tab) {
+            var tabs = document.querySelectorAll('.tab');
+            var contents = document.querySelectorAll('.tab-content');
+            
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            for (var i = 0; i < contents.length; i++) {
+                contents[i].classList.remove('active');
+            }
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + '-content').classList.add('active');
+        }
+
+        function createShape2D(shape, x, y) {
+            var shapeDiv = document.createElement('div');
+            shapeDiv.className = 'shape';
+            shapeDiv.style.left = x + 'px';
+            shapeDiv.style.top = y + 'px';
+
+            var shapeHTML = '';
+            switch(shape.type) {
+                case 'square':
+                    shapeHTML = '<div style="width: 100px; height: 100px; background: ' + shape.color + '; border-radius: 5px;"></div>';
+                    break;
+                case 'rectangle':
+                    shapeHTML = '<div style="width: 140px; height: 80px; background: ' + shape.color + '; border-radius: 5px;"></div>';
+                    break;
+                case 'triangle':
+                    shapeHTML = '<div style="width: 0; height: 0; border-left: 60px solid transparent; border-right: 60px solid transparent; border-bottom: 100px solid ' + shape.color + ';"></div>';
+                    break;
+                case 'circle':
+                    shapeHTML = '<div style="width: 100px; height: 100px; background: ' + shape.color + '; border-radius: 50%;"></div>';
+                    break;
+                case 'pentagon':
+                    shapeHTML = '<div style="width: 100px; height: 100px; background: ' + shape.color + '; clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);"></div>';
+                    break;
+                case 'hexagon':
+                    shapeHTML = '<div style="width: 100px; height: 100px; background: ' + shape.color + '; clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);"></div>';
+                    break;
+            }
+
+            shapeDiv.innerHTML = shapeHTML + '<div class="shape-info">' + shape.name + '<br><small>' + shape.formula + '</small></div>';
+            
+            addDragListeners(shapeDiv);
+            return shapeDiv;
+        }
+
+        function createShape3D(shape, x, y) {
+            var shapeDiv = document.createElement('div');
+            shapeDiv.className = 'shape';
+            shapeDiv.style.left = x + 'px';
+            shapeDiv.style.top = y + 'px';
+
+            shapeDiv.innerHTML = '<div style="width: 120px; height: 120px; background: ' + shape.color + '; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 4em; color: white; box-shadow: 0 10px 25px rgba(0,0,0,0.3);">' + shape.symbol + '</div><div class="shape-info">' + shape.name + '<br><small>' + shape.formula + '</small></div>';
+            
+            addDragListeners(shapeDiv);
+            return shapeDiv;
+        }
+
+        function addDragListeners(element) {
+            element.addEventListener('mousedown', startDrag);
+        }
+
+        function startDrag(e) {
+            draggedElement = e.currentTarget;
+            draggedElement.classList.add('dragging');
+            
+            var rect = draggedElement.getBoundingClientRect();
+            var parent = draggedElement.parentElement.getBoundingClientRect();
+            
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDrag);
+        }
+
+        function drag(e) {
+            if (!draggedElement) return;
+            
+            var parent = draggedElement.parentElement.getBoundingClientRect();
+            var x = e.clientX - parent.left - offsetX;
+            var y = e.clientY - parent.top - offsetY;
+
+            x = Math.max(0, Math.min(x, parent.width - draggedElement.offsetWidth));
+            y = Math.max(0, Math.min(y, parent.height - draggedElement.offsetHeight));
+
+            draggedElement.style.left = x + 'px';
+            draggedElement.style.top = y + 'px';
+        }
+
+        function stopDrag() {
+            if (draggedElement) {
+                draggedElement.classList.remove('dragging');
+                draggedElement = null;
+            }
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('mouseup', stopDrag);
+        }
+
+        function add2DShapes() {
+            var canvas = document.getElementById('canvas2d');
+            clearCanvas('canvas2d');
+            
+            for (var i = 0; i < shapes2D.length; i++) {
+                var shape = shapes2D[i];
+                var x = 50 + (i % 3) * 250;
+                var y = 50 + Math.floor(i / 3) * 200;
+                canvas.appendChild(createShape2D(shape, x, y));
+            }
+        }
+
+        function add3DShapes() {
+            var canvas = document.getElementById('canvas3d');
+            clearCanvas('canvas3d');
+            
+            for (var i = 0; i < shapes3D.length; i++) {
+                var shape = shapes3D[i];
+                var x = 50 + (i % 3) * 250;
+                var y = 50 + Math.floor(i / 3) * 200;
+                canvas.appendChild(createShape3D(shape, x, y));
+            }
+        }
+
+        function clearCanvas(canvasId) {
+            document.getElementById(canvasId).innerHTML = '';
+        }
+
+        function renderQuiz() {
+            var container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            for (var i = 0; i < quizQuestions.length; i++) {
+                var q = quizQuestions[i];
+                var questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                
+                var optionsHTML = '';
+                for (var j = 0; j < q.options.length; j++) {
+                    var option = q.options[j];
+                    var optionClass = 'option';
+                    if (showResults) {
+                        if (option === q.correct) {
+                            optionClass += ' correct';
+                        } else if (userAnswers[i] === option) {
+                            optionClass += ' wrong';
+                        }
+                    } else if (userAnswers[i] === option) {
+                        optionClass += ' selected';
+                    }
+
+                    var checkMark = '';
+                    if (showResults && option === q.correct) {
+                        checkMark = ' ✓';
+                    } else if (showResults && userAnswers[i] === option && option !== q.correct) {
+                        checkMark = ' ✗';
+                    }
+
+                    optionsHTML += '<div class="' + optionClass + '" onclick="selectAnswer(' + i + ', \'' + option + '\')">' + option + checkMark + '</div>';
+                }
+
+                questionDiv.innerHTML = '<h3>' + (i + 1) + '. ' + q.question + '</h3>' + optionsHTML;
+                container.appendChild(questionDiv);
+            }
+
+            var controlsDiv = document.createElement('div');
+            controlsDiv.className = 'controls';
+            
+            if (!showResults) {
+                var isDisabled = Object.keys(userAnswers).length !== quizQuestions.length;
+                controlsDiv.innerHTML = '<button class="btn btn-primary" onclick="checkAnswers()" ' + (isDisabled ? 'disabled' : '') + '>ตรวจคำตอบ</button>';
+            } else {
+                var score = 0;
+                for (var key in userAnswers) {
+                    if (userAnswers[key] === quizQuestions[key].correct) {
+                        score++;
+                    }
+                }
+                
+                controlsDiv.innerHTML = '<button class="btn btn-primary" onclick="resetQuiz()">ทำใหม่</button><div class="score">คะแนน: ' + score + ' / ' + quizQuestions.length + '</div>';
+            }
+            
+            container.appendChild(controlsDiv);
+        }
+
+        function selectAnswer(questionIndex, answer) {
+            if (showResults) return;
+            userAnswers[questionIndex] = answer;
+            renderQuiz();
+        }
+
+        function checkAnswers() {
+            showResults = true;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            showResults = false;
+            renderQuiz();
+        }
+
+        window.onload = function() {
+            add2DShapes();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
